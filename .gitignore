@@ -1,0 +1,42 @@
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Python
+ml/venv/
+ml/__pycache__/
+ml/**/__pycache__/
+ml/**/*.pyc
+ml/.pytest_cache/
+
+# ML model artifacts & data
+ml/models/*.pkl
+ml/models/*.joblib
+ml/data/
+
+# Build output
+client/dist/
+client/build/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# MongoDB data
+data/db/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Kaggle
+kaggle.json
+create_kaggle_config.ps1
+ml/abc.py

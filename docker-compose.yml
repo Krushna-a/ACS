@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: acs_mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE: acs_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  ml_service:
+    build: ./ml
+    container_name: acs_ml
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - MODEL_PATH=/app/models/lgbm_model.pkl
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./ml:/app
+    depends_on:
+      - mongodb
+
+  server:
+    build: ./server
+    container_name: acs_server
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - MONGO_URI=${MONGO_URI}
+      - JWT_SECRET=${JWT_SECRET}
+      - ML_SERVICE_URL=http://ml_service:8000
+      - SETU_CLIENT_ID=${SETU_CLIENT_ID}
+      - SETU_CLIENT_SECRET=${SETU_CLIENT_SECRET}
+      - SETU_AA_BASE_URL=${SETU_AA_BASE_URL}
+    depends_on:
+      - mongodb
+      - ml_service
+
+  client:
+    build: ./client
+    container_name: acs_client
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - server
+
+volumes:
+  mongo_data:
